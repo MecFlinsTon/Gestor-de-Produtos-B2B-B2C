@@ -1,0 +1,123 @@
+<main class="page">
+  <section class="hero">
+    <div>
+      <p>Gerenciamento de produtos</p>
+      <h1>Produtos, estoque e vendas B2B/B2C</h1>
+    </div>
+    <div class="hero-total">
+      <span>Total da venda</span>
+      <strong>{{ saleSummary().total | currency: 'BRL' }}</strong>
+    </div>
+  </section>
+
+  <section class="summary-grid" aria-label="Resumo da venda">
+    <article>
+      <span>Itens selecionados</span>
+      <strong>{{ saleSummary().itemCount }}</strong>
+    </article>
+    <article>
+      <span>Subtotal</span>
+      <strong>{{ saleSummary().subtotal | currency: 'BRL' }}</strong>
+    </article>
+    <article>
+      <span>Desconto</span>
+      <strong>{{ saleSummary().discountTotal | currency: 'BRL' }}</strong>
+    </article>
+  </section>
+
+  <section class="workspace">
+    <div class="products-panel">
+      <div class="section-title">
+        <p>Administrador</p>
+        <h2>Produtos cadastrados</h2>
+      </div>
+
+      <div class="product-list">
+        @for (product of products(); track product.id) {
+          <article class="product-card">
+            <div class="product-header">
+              <div>
+                <span>{{ product.category }}</span>
+                <h3>{{ product.name }}</h3>
+              </div>
+              <strong>{{ getAvailableStock(product) }} em estoque</strong>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                Preco
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  [value]="product.price"
+                  (input)="updatePrice(product.id, $any($event.target).value)"
+                />
+              </label>
+
+              <label>
+                Estoque
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  [value]="product.stock"
+                  (input)="updateStock(product.id, $any($event.target).value)"
+                />
+              </label>
+
+              <label>
+                Quantidade
+                <input
+                  type="number"
+                  min="0"
+                  [max]="product.stock"
+                  step="1"
+                  [value]="product.selectedQuantity"
+                  (input)="updateQuantity(product.id, $any($event.target).value)"
+                />
+              </label>
+
+              <label>
+                Venda
+                <select [ngModel]="product.channel" (ngModelChange)="updateChannel(product.id, $event)">
+                  @for (channel of channels; track channel) {
+                    <option [ngValue]="channel">{{ channel }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+
+    <aside class="sale-panel">
+      <div class="section-title">
+        <p>Objeto emitido</p>
+        <h2>Venda selecionada</h2>
+      </div>
+
+      <div class="sale-items">
+        @for (item of saleItems(); track item.productId) {
+          <article>
+            <div>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.channel }} - {{ item.discountPercent }}% de desconto</span>
+            </div>
+            <strong>{{ item.total | currency: 'BRL' }}</strong>
+          </article>
+        } @empty {
+          <p class="empty">Nenhum produto selecionado.</p>
+        }
+      </div>
+
+            <div class="payload-card">
+        <span>Registro da venda</span>
+        <strong>{{ salePayload().products.length }} produto(s) selecionado(s)</strong>
+        <p>Total emitido: {{ salePayload().summary.total | currency: 'BRL' }}</p>
+      </div>
+    </aside>
+  </section>
+</main>
+
